@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Relay</title>
+<meta name="claude:search" content="Relay is a chat app login and sign-up page inspired by the look of Discord's 2022 login screen. It has a dark card on a blue background, a log in form, a create account form with date of birth, and a pop-up saying the project is independent.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--card:#313338;--input:#1e1f22;--text:#f2f3f5;--muted:#b5bac1;--link:#00a8fc;--btn:#4f63f0;--btnh:#4352d4;--bg:#4f63f0;--err:#fa777c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:#2b2d31;--input:#1a1b1e;--bg:#3a49c4}}
+:root[data-theme="dark"]{--card:#2b2d31;--input:#1a1b1e;--bg:#3a49c4}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:16px;position:relative;overflow-x:hidden}
+.bg i{position:absolute;display:block;border-radius:50%;background:rgba(255,255,255,.07)}
+.bg i:nth-child(1){width:420px;height:420px;left:-140px;top:-120px}
+.bg i:nth-child(2){width:300px;height:300px;right:-100px;bottom:60px;border-radius:70px;transform:rotate(25deg)}
+.bg i:nth-child(3){width:160px;height:160px;left:12%;bottom:-50px;background:rgba(0,0,0,.08)}
+.logo{position:relative;display:flex;align-items:center;gap:10px;padding:22px 24px;font-weight:700;font-size:24px;color:#fff}
+.wrap{position:relative;display:flex;justify-content:center;padding:8px 16px 40px}
+.card{width:100%;max-width:480px;background:var(--card);border-radius:5px;padding:32px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+h1{margin:0 0 8px;text-align:center;font-size:24px;font-weight:600}
+.sub{margin:0 0 20px;text-align:center;color:var(--muted);font-size:16px}
+label{display:block;margin:20px 0 8px;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--muted);text-transform:uppercase}
+label b{color:var(--err)}
+label.bad{color:var(--err)}
+input[type=text],input[type=email],input[type=password],select{width:100%;height:40px;padding:10px;border:0;border-radius:3px;background:var(--input);color:var(--text);font-size:16px;outline:0}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.dob{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px}
+.err{min-height:0;margin:6px 0 0;font-size:13px;color:var(--err)}
+a,.lnk{color:var(--link);text-decoration:none;font-size:14px;background:none;border:0;padding:0;cursor:pointer;font-family:inherit}
+a:hover,.lnk:hover{text-decoration:underline}
+.btn{width:100%;height:44px;margin-top:20px;border:0;border-radius:3px;background:var(--btn);color:#fff;font-size:16px;font-weight:500;cursor:pointer}
+.btn:hover{background:var(--btnh)}
+.alt{margin:10px 0 0;font-size:14px;color:var(--muted)}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:12px;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:400}
+.chk input{margin-top:2px}
+.foot{position:relative;text-align:center;color:rgba(255,255,255,.85);font-size:12px;padding:0 24px 28px}
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.shade.on{display:flex}
+.modal{width:100%;max-width:420px;background:var(--card);border-radius:5px;padding:24px}
+.modal h2{margin:0 0 12px;font-size:20px;font-weight:600}
+.modal p{margin:0 0 20px;line-height:1.5;color:var(--muted);font-size:15px}
+.ok{text-align:center}
+.view{display:none}
+.view.on{display:block}
+.blob,.squig{display:none;position:absolute;z-index:0;pointer-events:none}
+.blob{left:-12%;right:-12%;top:44vh;height:56vh;background:rgba(79,99,240,.16);border-radius:46% 54% 48% 52% / 36% 40% 60% 64%}
+.squig{left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);width:170px;height:40px;margin-left:-85px}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes vin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+*{-webkit-tap-highlight-color:transparent}
+.shade.on{animation:fade .2s ease-out}
+.shade.on .modal{animation:pop .22s cubic-bezier(.2,.9,.3,1)}
+.view.on{animation:vin .25s ease-out}
+.btn,.info{transition:transform .08s ease,background .15s}
+.btn:active,.info:active{transform:scale(.96)}
+.lnk{transition:opacity .08s}
+.lnk:active{opacity:.55}
+@media (prefers-reduced-motion:reduce){.shade.on,.shade.on .modal,.view.on{animation:none}.btn,.info{transition:none}}
+.ghost{background:rgba(255,255,255,.1);margin-top:10px}
+.ghost:hover{background:rgba(255,255,255,.16)}
+.badge{display:inline-block;margin:0 0 12px;padding:3px 10px;border-radius:10px;background:rgba(255,255,255,.1);color:var(--muted);font-size:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:14px 0}
+.chip{flex:none;padding:7px 14px;border:0;border-radius:16px;background:var(--input);color:var(--muted);font-size:14px;font-family:inherit;cursor:pointer}
+.chip.on{background:var(--btn);color:#fff}
+.msgs{background:var(--input);border-radius:6px;padding:14px;min-height:200px}
+.msg{margin:0 0 12px;font-size:14px;line-height:1.4;color:var(--muted)}
+.msg b{color:var(--text)}
+.gin{margin-top:12px;opacity:.6}
+body.inapp{background:#1e1f22}
+body.inapp .logo,body.inapp .bg,body.inapp .blob,body.inapp .foot,body.inapp .info{display:none}
+body.inapp .wrap{padding:0}
+body.inapp .card{padding:0;background:none;box-shadow:none;max-width:none;min-height:0;display:block}
+.app{display:flex;height:100vh;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;background:#1e1f22;overflow:hidden;text-align:left}
+.rail{width:72px;flex:none;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 0;overflow-y:auto}
+.srv{position:relative;width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;flex:none;cursor:pointer}
+.srv.on::before{content:"";position:absolute;left:-12px;top:12px;width:4px;height:24px;border-radius:0 4px 4px 0;background:#fff}
+.cnt{position:absolute;right:-6px;bottom:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:12px;background:#f23f42;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:3px solid #1e1f22;box-sizing:content-box}
+.sep{width:32px;height:2px;background:rgba(255,255,255,.1);flex:none}
+.pane{flex:1;min-width:0;background:#2b2d31;border-top-left-radius:24px;display:flex;flex-direction:column;padding-top:16px;position:relative}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.ph h2{margin:0;font-size:24px;font-weight:700}
+.tools{display:flex;gap:8px;padding:12px 16px}
+.tb{height:40px;border:0;border-radius:12px;background:rgba(255,255,255,.08);color:var(--text);display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer}
+.tb.sq{width:40px}.tb.wide{flex:1}.tb.blue{background:var(--btn);width:40px}
+.fr{display:flex;gap:8px;overflow-x:auto;padding:0 16px 12px}
+.fc{flex:none;width:84px;height:84px;border-radius:18px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center}
+.list{flex:1;overflow-y:auto;padding:0 8px 90px}
+.dm{display:flex;gap:12px;align-items:center;padding:10px 8px;border-radius:12px;cursor:pointer}
+.dm:active{background:rgba(255,255,255,.07)}
+.av{position:relative;width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+.dot{position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;border-radius:50%;background:#80848e;border:3px solid #2b2d31;box-sizing:content-box}
+.dot.on{background:#23a55a}
+.tx{flex:1;min-width:0}
+.t1{display:flex;justify-content:space-between;gap:8px;font-size:16px;font-weight:600}
+.t1 span{font-size:12px;font-weight:400;color:var(--muted)}
+.t1 em{font-style:normal;font-size:11px;font-weight:700;background:var(--btn);border-radius:4px;padding:1px 5px;margin-left:6px}
+.t2{margin-top:2px;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:#383a40}
+.me .tx b{display:block;font-size:15px}
+.me .tx small{color:var(--muted);font-size:13px}
+.toast{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:#111;color:#fff;padding:8px 14px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+.toast.on{opacity:1}
+.toast{z-index:4}
+.chat{position:absolute;inset:0;background:#2b2d31;border-top-left-radius:24px;display:none;flex-direction:column;z-index:3}
+.chat.on{display:flex;animation:vin .2s ease-out}
+.chh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:16px 16px 10px;border-bottom:1px solid rgba(255,255,255,.08)}
+.chh b{font-size:17px}
+.chh .lnk{justify-self:start}
+.cm{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column}
+.b{max-width:78%;padding:8px 12px;border-radius:16px;margin:3px 0;font-size:15px;line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap}
+.b.me{margin-left:auto;background:var(--btn);color:#fff;border-bottom-right-radius:4px}
+.b.th{margin-right:auto;background:#383a40;border-bottom-left-radius:4px}
+.chf{display:flex;gap:8px;padding:10px 12px}
+.chf input[type=text]{flex:1;width:auto;height:44px;border-radius:22px;padding:0 16px}
+.chf button{width:64px;height:44px;border:0;border-radius:22px;background:var(--btn);color:#fff;font-weight:600;font-family:inherit;font-size:15px;cursor:pointer}
+.empty{padding:24px 16px;color:var(--muted);font-size:14px;text-align:center}
+.modal p.err{margin:6px 0 0;font-size:13px;color:var(--err)}
+body.live .fr,body.live .srv:not(.on),body.live .sep{display:none}
+.mob{display:none;margin-bottom:8px}
+.info{position:absolute;top:14px;right:16px;width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:none;color:#fff;font:italic 700 16px Georgia,serif;cursor:pointer;z-index:2}
+#welcome{text-align:center}
+#welcome svg{display:block;margin:0 auto 20px}
+@media (max-width:600px){
+body{background:#0b0c0e}
+.bg,.logo{display:none}
+.blob,.squig{display:block}
+.shade{align-items:flex-end;padding:0}
+.modal{max-width:none;border-radius:16px 16px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px))}
+.shade.on .modal{animation:sheet .32s cubic-bezier(.2,.9,.3,1)}
+.wrap{padding:0 20px 24px}
+.card{background:transparent;box-shadow:none;padding:60px 0 0;max-width:none;display:flex;flex-direction:column;min-height:calc(100vh - 110px)}
+#welcome{margin-top:auto;padding-bottom:40px}
+.mob{display:block}
+.foot{color:var(--muted)}
+}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="blob" aria-hidden="true"></div>
+
+<button class="info" id="infoBtn" type="button" aria-label="Credits">i</button>
+<div class="logo">
+<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#fff"/><g transform="translate(8,8) scale(1)"><path fill="#4F63F0" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></g></svg>
+Relay
+</div>
+<main class="wrap"><div class="card">
+
+<section class="view" id="welcome">
+<svg width="84" height="84" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#4F63F0"/><g transform="translate(8,8)"><path fill="#fff" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></g></svg>
+<h1>Welcome to Relay</h1>
+<p class="sub">Chat and call with your friends.</p>
+<button class="btn" type="button" data-go="login">Log in</button>
+<button class="btn ghost" type="button" data-go="guest">Continue as guest</button>
+<p class="alt">Don’t have an account? <button type="button" class="lnk" data-go="reg">Register</button></p>
+</section>
+
+<section class="view" id="login">
+<button type="button" class="lnk mob" data-go="welcome">‹ Back</button>
+<h1>Welcome back!</h1>
+<p class="sub">We’re so excited to see you again!</p>
+<form id="lf" novalidate>
+<label id="l1">Email <b>*</b></label>
+<input type="text" id="le" autocomplete="username" aria-labelledby="l1">
+<label id="l2">Password <b>*</b></label>
+<input type="password" id="lp" autocomplete="current-password" aria-labelledby="l2">
+<p class="err" id="lerr" role="alert"></p>
+<button type="button" class="lnk" id="forgot" style="margin-top:6px">Forgot your password?</button>
+<button class="btn" type="submit">Log in</button>
+<p class="alt">Need an account? <button type="button" class="lnk" data-go="reg">Register</button></p>
+<p class="alt"><button type="button" class="lnk" data-go="guest">Continue as guest</button></p>
+</form>
+</section>
+
+<section class="view" id="reg">
+<button type="button" class="lnk mob" data-go="welcome">‹ Back</button>
+<h1>Create an account</h1>
+<form id="rf" novalidate>
+<label id="r1">Email <b>*</b></label>
+<input type="email" id="re" autocomplete="email" aria-labelledby="r1">
+<label id="r2">Username <b>*</b></label>
+<input type="text" id="ru" autocomplete="username" aria-labelledby="r2">
+<label id="r3">Password <b>*</b></label>
+<input type="password" id="rp" autocomplete="new-password" aria-labelledby="r3">
+<label id="r4">Date of birth <b>*</b></label>
+<div class="dob" role="group" aria-labelledby="r4">
+<select id="m" aria-label="Month"><option value="">Select</option></select>
+<select id="d" aria-label="Day"><option value="">Day</option></select>
+<select id="y" aria-label="Year"><option value="">Year</option></select>
+</div>
+<label class="chk"><input type="checkbox" id="opt"> (Optional) It’s okay to send me emails with Relay updates and tips.</label>
+<p class="err" id="rerr" role="alert"></p>
+<button class="btn" type="submit">Continue</button>
+<p class="alt"><button type="button" class="lnk" data-go="login">Already have an account?</button></p>
+</form>
+</section>
+
+<section class="view" id="guest">
+<div class="app">
+<nav class="rail" id="rail" aria-label="Servers"></nav>
+<div class="pane">
+<div class="ph"><h2>Messages</h2><button class="lnk" id="exitG" type="button">Exit guest mode</button></div>
+<div class="tools">
+<button class="tb sq" data-p="1" type="button" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+<button class="tb wide" id="addF" data-p="1" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-4 3-6 7-6M18 14v6M15 17h6"/></svg>Add friends</button>
+</div>
+<div class="fr" id="fr"></div>
+<div class="list" id="dms"></div>
+<div class="me"><div class="av" style="background:#5b6cf0">G<i class="dot on"></i></div><div class="tx"><b id="meName">guest_user</b><small>Online</small></div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b5bac1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></svg></div>
+<div class="chat" id="chat"><div class="chh"><button class="lnk" id="chBack" type="button">‹ Back</button><b id="chName"></b><span></span></div><div class="cm" id="cm" aria-live="polite"></div><form class="chf" id="chf" novalidate><input type="text" id="chi" placeholder="Message" maxlength="2000" autocomplete="off" aria-label="Message"><button type="submit" aria-label="Send">Send</button></form></div>
+<div class="toast" id="toast">Guest mode: preview only</div>
+</div>
+</div>
+</section>
+
+<section class="view" id="done">
+<h1>You’re in, <span id="who"></span>!</h1>
+<p class="sub" id="doneSub"></p>
+<button class="btn" type="button" data-go="login">Back to log in</button>
+</section>
+
+</div></main>
+<p class="foot">Relay is an independent project inspired by Discord and is not affiliated with Discord Inc.</p>
+
+<div class="shade" id="shade" role="dialog" aria-modal="true" aria-labelledby="mt">
+<div class="modal">
+<h2 id="mt">Before you continue</h2>
+<p>If Relay looks like or uses anything from Discord or Skype, please note that we don’t own it. Discord, Skype and their related names and designs belong to their owners. Relay is an independent project and is not affiliated with or endorsed by either of them.</p>
+<button class="btn ok" id="agree" type="button" style="margin-top:0">I understand</button>
+</div>
+</div>
+
+<div class="shade" id="nc" role="dialog" aria-modal="true" aria-labelledby="nct">
+<div class="modal">
+<h2 id="nct">Start a chat</h2>
+<form id="ncf" novalidate>
+<label id="ncl" style="margin-top:0">Username</label>
+<input type="text" id="ncu" aria-labelledby="ncl" autocomplete="off" autocapitalize="off">
+<p class="err" id="ncerr" role="alert"></p>
+<button class="btn" type="submit" style="margin-top:12px">Start chat</button>
+<button class="btn ghost" id="ncx" type="button">Cancel</button>
+</form>
+</div>
+</div>
+
+<div class="shade" id="credits" role="dialog" aria-modal="true" aria-labelledby="ct">
+<div class="modal">
+<h2 id="ct">Credits</h2>
+<p>Relay is an independent project inspired by Discord and classic voice-call apps like Skype. Discord, Skype and their related names, designs and sounds belong to their owners. Relay is not affiliated with or endorsed by Discord Inc. or Microsoft.</p>
+<button class="btn ok" id="closeC" type="button" style="margin-top:0">Close</button>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)};
+var sb=null,real=false,reg=null;
+try{sb=window.supabase.createClient('https://lmusnbsznqrevjmxlssp.supabase.co','sb_publishable_U6pX8HwjsMzybz8EzPtCaA_qOnAS3P_')}catch(e){}
+function fx(e){var m=(e&&e.message)||'';return(!m||/fetch|network|load failed/i.test(m))?'Can’t reach Relay right now. Check your connection.':m}
+function enterApp(u){real=true;me=u;document.body.classList.add('live');var n=(u.user_metadata&&u.user_metadata.username)||(u.email||'').split('@')[0];$('meName').textContent=n;$('exitG').textContent='Log out';show('guest');loadChats()}
+function show(id){document.body.classList.toggle('inapp',id==='guest');document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('on',v.id===id)});window.scrollTo(0,0)}
+document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){show(b.getAttribute('data-go'))}});
+var M=['January','February','March','April','May','June','July','August','September','October','November','December'];
+M.forEach(function(n,i){$('m').add(new Option(n,i+1))});
+for(var i=1;i<=31;i++)$('d').add(new Option(i,i));
+var yr=new Date().getFullYear();
+for(var j=yr;j>=yr-110;j--)$('y').add(new Option(j,j));
+$('lf').onsubmit=function(e){e.preventDefault();var em=$('le').value.trim(),pw=$('lp').value,er=$('lerr'),b=e.submitter;
+ if(!em||!pw){er.textContent='Enter your email and your password.';return}
+ if(!sb){er.textContent='Relay can’t connect right now.';return}
+ er.textContent='';if(b)b.disabled=true;
+ sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){if(b)b.disabled=false;if(r.error){er.textContent=fx(r.error);return}enterApp(r.data.user)}).catch(function(x){if(b)b.disabled=false;er.textContent=fx(x)})};
+$('forgot').onclick=function(){var em=$('le').value.trim(),er=$('lerr');if(!em){er.textContent='Enter your email above first.';return}if(!sb)return;sb.auth.resetPasswordForEmail(em).then(function(r){er.textContent=r.error?fx(r.error):'If that email has an account, we sent a reset link.'}).catch(function(x){er.textContent=fx(x)})};
+var pending=null;
+show(matchMedia('(max-width:600px)').matches?'welcome':'login');
+if(sb)sb.auth.getSession().then(function(r){if(r.data&&r.data.session)enterApp(r.data.session.user)}).catch(function(){});
+$('infoBtn').onclick=function(){$('credits').classList.add('on');$('closeC').focus()};
+$('closeC').onclick=function(){$('credits').classList.remove('on')};
+var SV=[['Gm','#5b6cf0',0],['Mu','#2f9e8f',0],['Ar','#c2412d',5],['Ch','#8a4fd1',0],['Fo','#d98e1f',22],['Ga','#2a8f4a',1],['Ln','#4b5563',28]];
+var DM=[['Mia','Call ended','22h','#d98e1f',1],['Leo','You: B','3d','#2f9e8f',0],['Relay Team','Welcome to Relay! Here are a few tips to get started','3d','#4f63f0',1,1],['Ava','Check out this playlist','3mo','#c2412d',0],['Sam','You: hi','4mo','#8a4fd1',0],['Noor','Great work yesterday!','11mo','#2a8f4a',0],['Kai','You: ok','11mo','#4b5563',0]];
+function av(c,l,on){return '<div class="av" style="background:'+c+'">'+l+'<i class="dot'+(on?' on':'')+'"></i></div>'}
+var h='<div class="srv on" style="background:#4f63f0" data-p="1"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M4 5a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H10l-5 4v-4a3 3 0 0 1-1-2z"/></svg></div><div class="sep"></div>';
+SV.forEach(function(s){h+='<div class="srv" style="background:'+s[1]+'" data-p="1">'+s[0]+(s[2]?'<span class="cnt">'+s[2]+'</span>':'')+'</div>'});
+$('rail').innerHTML=h;
+$('fr').innerHTML=['Mia','Leo','Ava','Sam'].map(function(n,i){return '<div class="fc" data-p="1">'+av(DM[i][3],n[0],i<2)+'</div>'}).join('');
+$('dms').innerHTML=DM.map(function(d){return '<div class="dm" data-p="1">'+av(d[3],d[0][0],d[4])+'<div class="tx"><div class="t1"><div>'+d[0]+(d[5]?'<em>TEAM</em>':'')+'</div><span>'+d[2]+'</span></div><div class="t2">'+d[1]+'</div></div></div>'}).join('');
+var tt;
+document.querySelectorAll('#guest [data-p]').forEach(function(e){e.onclick=function(){var t=$('toast');t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},1600)}});
+var me=null,convos={},cur=null,subd=false;
+var COL=['#d98e1f','#2f9e8f','#c2412d','#8a4fd1','#2a8f4a','#4b5563','#5b6cf0'];
+function colr(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return COL[Math.abs(h)%COL.length]}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function ago(t){var s=(Date.now()-new Date(t))/1000;return s<60?'now':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':Math.floor(s/86400)+'d'}
+function tst(msg){var t=$('toast');if(msg)t.textContent=msg;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},1800)}
+function convo(id,name){return convos[id]||(convos[id]={id:id,name:name||'user',msgs:[]})}
+function addMsg(m,name){var o=m.sender===me.id?m.receiver:m.sender,c=convo(o,name);if(name&&c.name==='user')c.name=name;if(!c.msgs.some(function(x){return x.id===m.id}))c.msgs.push(m);return c}
+function renderList(){var a=Object.keys(convos).map(function(k){return convos[k]}).filter(function(c){return c.msgs.length}).sort(function(x,y){return new Date(y.msgs[y.msgs.length-1].created_at)-new Date(x.msgs[x.msgs.length-1].created_at)});
+ $('dms').innerHTML=a.length?a.map(function(c){var l=c.msgs[c.msgs.length-1];return '<div class="dm" data-id="'+c.id+'">'+av(colr(c.name),esc(c.name[0].toUpperCase()),0)+'<div class="tx"><div class="t1"><div>'+esc(c.name)+'</div><span>'+ago(l.created_at)+'</span></div><div class="t2">'+(l.sender===me.id?'You: ':'')+esc(l.body)+'</div></div></div>'}).join(''):'<p class="empty">No chats yet. Tap Add friends to start one.</p>'}
+function renderChat(){var c=convos[cur],box=$('cm');if(!c)return;box.innerHTML='';c.msgs.forEach(function(m){var d=document.createElement('div');d.className='b '+(m.sender===me.id?'me':'th');d.textContent=m.body;box.appendChild(d)});box.scrollTop=box.scrollHeight}
+function openChat(id){cur=id;$('chName').textContent=convos[id].name;renderChat();$('chat').classList.add('on')}
+function subscribe(){if(subd)return;subd=true;sb.channel('dm').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},function(p){var m=p.new;if(m.sender!==me.id&&m.receiver!==me.id)return;var o=m.sender===me.id?m.receiver:m.sender,go=function(n){addMsg(m,n);renderList();if(cur===o)renderChat()};if(convos[o])go();else sb.from('profiles').select('username').eq('id',o).maybeSingle().then(function(r){go(r.data&&r.data.username)})}).subscribe()}
+function loadChats(){renderList();sb.from('messages').select('*').order('created_at',{ascending:false}).limit(300).then(function(r){if(r.error){tst('Couldn’t load chats');return}var data=r.data||[],ids={};data.forEach(function(m){ids[m.sender===me.id?m.receiver:m.sender]=1});var L=Object.keys(ids),fin=function(n){data.slice().reverse().forEach(function(m){addMsg(m,n[m.sender===me.id?m.receiver:m.sender])});renderList();subscribe()};
+ if(!L.length){fin({});return}
+ sb.from('profiles').select('id,username').in('id',L).then(function(p){var n={};(p.data||[]).forEach(function(x){n[x.id]=x.username});fin(n)})})}
+$('dms').onclick=function(e){var d=e.target.closest('.dm');if(d&&d.getAttribute('data-id'))openChat(d.getAttribute('data-id'))};
+$('chBack').onclick=function(){$('chat').classList.remove('on');cur=null;renderList()};
+$('chf').onsubmit=function(e){e.preventDefault();var i=$('chi'),t=i.value.trim();if(!t||!real||!cur)return;i.value='';sb.from('messages').insert({sender:me.id,receiver:cur,body:t.slice(0,2000)}).select().single().then(function(r){if(r.error){i.value=t;tst('Message not sent');return}addMsg(r.data);renderChat();renderList()}).catch(function(){i.value=t;tst('Message not sent')})};
+function openNC(){$('ncerr').textContent='';$('ncu').value='';$('nc').classList.add('on');$('ncu').focus()}
+$('addF').onclick=function(){if(real)openNC();else tst('Guest mode: preview only')};
+$('ncx').onclick=function(){$('nc').classList.remove('on')};
+$('ncf').onsubmit=function(e){e.preventDefault();var n=$('ncu').value.trim(),er=$('ncerr');if(!n){er.textContent='Enter a username.';return}
+ sb.from('profiles').select('id,username').ilike('username',n.replace(/([%_\\])/g,'\\$1')).maybeSingle().then(function(r){if(r.error){er.textContent=fx(r.error);return}if(!r.data){er.textContent='No one has that username.';return}if(r.data.id===me.id){er.textContent='That’s you!';return}convo(r.data.id,r.data.username);$('nc').classList.remove('on');openChat(r.data.id)}).catch(function(x){er.textContent=fx(x)})};
+$('exitG').onclick=function(){var go=function(){if(real){location.reload();return}show(matchMedia('(max-width:600px)').matches?'welcome':'login')};if(real&&sb){sb.auth.signOut().then(go).catch(go)}else go()};
+$('rf').onsubmit=function(e){e.preventDefault();
+ var em=$('re').value.trim(),us=$('ru').value.trim(),pw=$('rp').value,m=+$('m').value,d=+$('d').value,y=+$('y').value,er=$('rerr');
+ if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent='Enter a valid email address.';return}
+ if(!/^[A-Za-z0-9_.]{2,20}$/.test(us)){er.textContent='Usernames are 2 to 20 characters: letters, numbers, _ or .';return}
+ if(pw.length<6){er.textContent='Your password needs at least 6 characters.';return}
+ if(!m||!d||!y){er.textContent='Select your date of birth.';return}
+ var now=new Date(),age=now.getFullYear()-y-((now.getMonth()+1<m||(now.getMonth()+1===m&&now.getDate()<d))?1:0);
+ if(age<13){er.textContent='You need to be at least 13 to use Relay.';return}
+ er.textContent='';pending=us;reg={email:em,password:pw,username:us,dob:y+'-'+('0'+m).slice(-2)+'-'+('0'+d).slice(-2)};
+ if(!sb){er.textContent='Relay can’t connect right now.';return}
+ var sbm=e.submitter;if(sbm)sbm.disabled=true;
+ sb.rpc('username_available',{u:us}).then(function(a){if(sbm)sbm.disabled=false;if(a.error){er.textContent=fx(a.error);return}if(!a.data){er.textContent='That username is taken.';return}$('shade').classList.add('on');$('agree').focus()}).catch(function(x){if(sbm)sbm.disabled=false;er.textContent=fx(x)})};
+$('agree').onclick=function(){$('shade').classList.remove('on');var er=$('rerr'),b=$('rf').querySelector('.btn');
+ if(!sb||!reg){er.textContent='Relay can’t connect right now.';return}
+ b.disabled=true;
+ sb.auth.signUp({email:reg.email,password:reg.password,options:{data:{username:reg.username,birthdate:reg.dob}}}).then(function(r){b.disabled=false;if(r.error){er.textContent=fx(r.error);return}
+ if(r.data.session){enterApp(r.data.user)}else{$('who').textContent=reg.username;$('doneSub').textContent='Check your email to confirm your account, then log in.';show('done')}}).catch(function(x){b.disabled=false;er.textContent=fx(x)})};
+</script>
+</body>
+</html>
